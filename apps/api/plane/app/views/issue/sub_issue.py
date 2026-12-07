@@ -24,6 +24,7 @@ from plane.app.serializers import IssueSerializer
 from plane.app.permissions import ProjectEntityPermission
 from plane.db.models import Issue, IssueLink, FileAsset, CycleIssue, IssueLabel, IssueAssignee, ModuleIssue
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.utils.gie_effort import refresh_issue_efforts
 from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
@@ -153,6 +154,7 @@ class SubIssuesEndpoint(BaseAPIView):
                 "estimate_point",
                 "estimated_effort",
                 "actual_effort",
+                "actual_effort_total",
                 "priority",
                 "start_date",
                 "target_date",
@@ -234,10 +236,14 @@ class SubIssuesEndpoint(BaseAPIView):
             id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id
         )
 
+        # GIE: anciens parents, dont le total de charge réalisée change aussi
+        old_parent_ids = [sub_issue.parent_id for sub_issue in sub_issues]
+
         for sub_issue in sub_issues:
             sub_issue.parent = parent_issue
 
         _ = Issue.objects.bulk_update(sub_issues, ["parent"], batch_size=10)
+        refresh_issue_efforts([*old_parent_ids, parent_issue.id])
 
         # Only the issues that were actually re-parented — i.e. the project-scoped
         # `sub_issues`, not the raw caller-supplied ids. Otherwise a cross-project id

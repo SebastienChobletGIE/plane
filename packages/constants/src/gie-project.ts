@@ -21,6 +21,7 @@ export const PROJECT_DISPLAY_PROPERTIES: { key: TProjectDisplayPropertyKey; i18n
   { key: "estimated_delivery_date", i18n_label: "gie_project.fields.estimated_delivery_date" },
   { key: "is_copil", i18n_label: "gie_project.fields.is_copil" },
   { key: "progress", i18n_label: "gie_project.fields.progress" },
+  { key: "actual_effort", i18n_label: "gie_project.fields.actual_effort" },
   { key: "remaining_work", i18n_label: "gie_project.fields.remaining_work" },
 ];
 
@@ -31,6 +32,18 @@ export const PROJECT_PROGRESS_FILTER_OPTIONS: { key: string; min: number; max: n
   { key: "50-74", min: 50, max: 74 },
   { key: "75-99", min: 75, max: 99 },
   { key: "100", min: 100, max: 100 },
+];
+
+/**
+ * Tranches du filtre « Charge réalisée » du projet, en jours : min exclu, max inclus (null = sans limite).
+ * La tranche "0" correspond exactement à 0 (ou aucune saisie).
+ */
+export const PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS: { key: string; min: number | null; max: number | null }[] = [
+  { key: "0", min: null, max: 0 },
+  { key: "0-5", min: 0, max: 5 },
+  { key: "5-20", min: 5, max: 20 },
+  { key: "20-50", min: 20, max: 50 },
+  { key: "50+", min: 50, max: null },
 ];
 
 /** Options rapides du filtre « Date de livraison estimée » (les plages personnalisées utilisent "AAAA-MM-JJ;after|before"). */

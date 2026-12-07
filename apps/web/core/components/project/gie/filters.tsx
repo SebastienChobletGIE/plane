@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 import {
+  PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS,
   PROJECT_DELIVERY_DATE_FILTER_OPTIONS,
   PROJECT_PROGRESS_FILTER_OPTIONS,
   PROJECT_STATUS_GROUPS,
@@ -18,6 +19,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TProjectFilters } from "@plane/types";
 import { DateFilterModal } from "@/components/core/filters/date-filter-modal";
 import { FilterHeader, FilterOption } from "@/components/issues/issue-layouts/filters";
+import { getActualEffortRangeLabel } from "@/helpers/gie-project.helper";
 import { useProjectCharacteristics } from "@/hooks/store/use-project-characteristics";
 import { ColorDot } from "./display";
 
@@ -172,6 +174,16 @@ export const ProjectCharacteristicsFilters = observer(function ProjectCharacteri
         }))}
         applied={filters.progress}
         onToggle={(key) => handleFiltersUpdate("progress", key)}
+        searchQuery={searchQuery}
+      />
+      <FilterSection
+        title={t("gie_project.fields.actual_effort")}
+        options={PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS.map((o) => ({
+          key: o.key,
+          title: getActualEffortRangeLabel(o, t("common.effort_unit")),
+        }))}
+        applied={filters.actual_effort}
+        onToggle={(key) => handleFiltersUpdate("actual_effort", key)}
         searchQuery={searchQuery}
       />
     </>

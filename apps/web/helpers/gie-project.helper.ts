@@ -8,7 +8,7 @@
 // filtres de la page des projets).
 import { orderBy as lodashOrderBy, sortBy } from "lodash-es";
 import { differenceInCalendarDays } from "date-fns";
-import { PROJECT_PROGRESS_FILTER_OPTIONS } from "@plane/constants";
+import { PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS, PROJECT_PROGRESS_FILTER_OPTIONS } from "@plane/constants";
 import type { TProject, TProjectFilters, TProjectOrderByOptions, TProjectPriority, TProjectStatus } from "@plane/types";
 import { getDate, satisfiesDateFilter } from "@plane/utils";
 
@@ -17,6 +17,25 @@ export const getProjectProgress = (project: Pick<TProject, "progress_total_count
   const total = project.progress_total_count ?? 0;
   const completed = project.progress_completed_count ?? 0;
   return total > 0 ? Math.round((completed * 100) / total) : 0;
+};
+
+/**
+ * Charge réalisée du projet en jours (somme des saisies de toutes ses tâches) ;
+ * null si les charges ne sont pas activées sur le projet.
+ */
+export const getProjectActualEffort = (
+  project: Pick<TProject, "actual_effort_total" | "is_effort_enabled">
+): number | null => {
+  if (!project.is_effort_enabled) return null;
+  const value = Number(project.actual_effort_total ?? 0);
+  return Number.isFinite(value) ? value : 0;
+};
+
+/** Libellé d'une tranche du filtre « Charge réalisée », ex. « 5 – 20 J ». */
+export const getActualEffortRangeLabel = (option: { min: number | null; max: number | null }, unit: string): string => {
+  if (option.min === null) return `${option.max} ${unit}`;
+  if (option.max === null) return `> ${option.min} ${unit}`;
+  return `${option.min === 0 ? "> 0" : option.min} – ${option.max} ${unit}`;
 };
 
 /** Date au format de la langue de l'utilisateur, ex. 31/12/2026 en français. */
@@ -61,6 +80,19 @@ export const shouldFilterProjectByCharacteristics = (project: TProject, filters:
     if (!inRange) return false;
   }
 
+  const actualEffort = filters.actual_effort ?? [];
+  if (actualEffort.length > 0) {
+    const value = getProjectActualEffort(project);
+    if (value === null) return false;
+    const inRange = PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS.some(
+      (option) =>
+        actualEffort.includes(option.key) &&
+        (option.min === null || value > option.min) &&
+        (option.max === null || value <= option.max)
+    );
+    if (!inRange) return false;
+  }
+
   const delivery = filters.estimated_delivery_date ?? [];
   if (delivery.length > 0) {
     // les bornes d'une plage personnalisée doivent toutes être respectées, les options rapides se cumulent (OU)
@@ -80,6 +112,7 @@ const GIE_ORDER_KEYS = new Set([
   "estimated_delivery_date",
   "is_copil",
   "progress",
+  "actual_effort",
 ]);
 
 export const isCharacteristicOrderBy = (orderBy: TProjectOrderByOptions | undefined): boolean =>
@@ -111,6 +144,7 @@ export const orderProjectsByCharacteristics = (
     if (key === "estimated_delivery_date") return project.estimated_delivery_date ?? null;
     if (key === "is_copil") return project.is_copil ? 1 : 0;
     if (key === "progress") return getProjectProgress(project);
+    if (key === "actual_effort") return getProjectActualEffort(project);
     return null;
   };
 

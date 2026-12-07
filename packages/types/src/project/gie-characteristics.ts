@@ -60,6 +60,7 @@ export type TProjectDisplayPropertyKey =
   | "estimated_delivery_date"
   | "is_copil"
   | "progress"
+  | "actual_effort"
   | "remaining_work";
 
 export type TProjectDisplayProperties = Partial<Record<TProjectDisplayPropertyKey, boolean>>;

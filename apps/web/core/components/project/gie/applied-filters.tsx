@@ -7,12 +7,16 @@
 // GIE: étiquettes des filtres appliqués sur les caractéristiques de projet.
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import { PROJECT_DELIVERY_DATE_FILTER_OPTIONS, PROJECT_PROGRESS_FILTER_OPTIONS } from "@plane/constants";
+import {
+  PROJECT_DELIVERY_DATE_FILTER_OPTIONS,
+  PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS,
+  PROJECT_PROGRESS_FILTER_OPTIONS,
+} from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { CloseIcon } from "@plane/propel/icons";
 import type { TProjectFilters } from "@plane/types";
 import { useProjectCharacteristics } from "@/hooks/store/use-project-characteristics";
-import { formatProjectDate } from "@/helpers/gie-project.helper";
+import { formatProjectDate, getActualEffortRangeLabel } from "@/helpers/gie-project.helper";
 
 export const PROJECT_CHARACTERISTIC_FILTER_KEYS: (keyof TProjectFilters)[] = [
   "project_status",
@@ -20,6 +24,7 @@ export const PROJECT_CHARACTERISTIC_FILTER_KEYS: (keyof TProjectFilters)[] = [
   "estimated_delivery_date",
   "is_copil",
   "progress",
+  "actual_effort",
 ];
 
 export const ProjectCharacteristicFilterLabel = observer(function ProjectCharacteristicFilterLabel({
@@ -54,6 +59,10 @@ export const AppliedProjectCharacteristicFilters = observer(function AppliedProj
       const option = PROJECT_PROGRESS_FILTER_OPTIONS.find((o) => o.key === value);
       if (!option) return value;
       return option.min === option.max ? `${option.min} %` : `${option.min} – ${option.max} %`;
+    }
+    if (filterKey === "actual_effort") {
+      const option = PROJECT_ACTUAL_EFFORT_FILTER_OPTIONS.find((o) => o.key === value);
+      return option ? getActualEffortRangeLabel(option, t("common.effort_unit")) : value;
     }
     if (filterKey === "estimated_delivery_date") {
       const option = PROJECT_DELIVERY_DATE_FILTER_OPTIONS.find((o) => o.key === value);

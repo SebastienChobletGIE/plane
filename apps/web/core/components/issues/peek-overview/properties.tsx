@@ -27,6 +27,7 @@ import { cn, getDate, renderFormattedPayloadDate, shouldHighlightIssueDueDate } 
 import { DateDropdown } from "@/components/dropdowns/date";
 import { EstimateDropdown } from "@/components/dropdowns/estimate";
 import { EffortDropdown } from "@/components/dropdowns/effort";
+import { ActualEffortButton } from "@/components/issues/gie-effort/actual-effort-button";
 import { ButtonAvatars } from "@/components/dropdowns/member/avatar";
 import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
 import { PriorityDropdown } from "@/components/dropdowns/priority";
@@ -223,20 +224,14 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
           </SidebarPropertyListItem>
         )}
 
-        {/* GIE: actual_effort */}
+        {/* GIE: actual_effort (somme des saisies, lecture seule) */}
         {projectDetails?.is_effort_enabled && (
           <SidebarPropertyListItem icon={EffortTimerIcon} label={t("common.actual_effort")}>
-            <EffortDropdown
-              field="actual_effort"
-              value={issue.actual_effort}
-              onChange={(val) => issueOperations.update(workspaceSlug, projectId, issueId, { actual_effort: val })}
-              disabled={disabled}
-              buttonVariant="transparent-with-text"
-              className="group w-full grow"
-              buttonContainerClassName="w-full text-left h-7.5"
-              buttonClassName={`text-body-xs-medium ${issue?.actual_effort !== null && issue?.actual_effort !== undefined ? "" : "text-placeholder"}`}
+            <ActualEffortButton
+              issue={issue}
+              context="detail"
+              className="h-7.5 w-full grow rounded-sm px-2 text-body-xs-medium hover:bg-layer-transparent-hover"
               placeholder={t("common.none")}
-              hideIcon
             />
           </SidebarPropertyListItem>
         )}

@@ -6,7 +6,8 @@
       "estimated_delivery_date": "Date de livraison estimée",
       "is_copil": "Projet COPIL",
       "progress": "Avancement",
-      "remaining_work": "Reste à faire"
+      "remaining_work": "Reste à faire",
+      "actual_effort": "Charge réalisée"
     },
     "status_groups": {
       "backlog": "Backlog",
@@ -89,6 +90,32 @@
       "removed": "{actor} a retiré « {field} »",
       "previous": "(auparavant {value})",
       "unknown_actor": "Un utilisateur"
+    }
+  },
+  "gie_effort": {
+    "section_title": "Charges réalisées",
+    "add": "Ajouter une saisie",
+    "edit": "Modifier la saisie",
+    "empty": "Aucune saisie pour le moment",
+    "date": "Date",
+    "effort": "Charge ({unit})",
+    "description": "Descriptif",
+    "description_placeholder": "Travail réalisé",
+    "total": "total {value}",
+    "click_to_view": "Somme des saisies, cliquez pour voir le détail",
+    "delete_title": "Supprimer la saisie",
+    "delete_confirm": "Supprimer la saisie de {effort} du {date} ?",
+    "errors": {
+      "date_required": "La date est obligatoire",
+      "effort_invalid": "Saisissez un nombre positif ou nul (ex. 0,25)",
+      "not_allowed": "Action impossible : vous n'avez pas les droits ou les charges ne sont pas activées sur ce projet",
+      "generic": "Une erreur est survenue, réessayez"
+    },
+    "activity": {
+      "value": "{effort} le {date}",
+      "created": "a ajouté une charge réalisée de {value}",
+      "updated": "a modifié une charge réalisée : {old} → {new}",
+      "deleted": "a supprimé une charge réalisée de {value}"
     }
   }
 }

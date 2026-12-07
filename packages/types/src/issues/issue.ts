@@ -55,7 +55,9 @@ export type TBaseIssue = {
   estimate_point: string | null;
   // GIE: charges en jours
   estimated_effort?: number | null;
+  // somme des saisies du work item (lecture seule) et total avec toute l'arborescence des sous-tâches
   actual_effort?: number | null;
+  actual_effort_total?: number | null;
 
   sub_issues_count: number;
   attachment_count: number;

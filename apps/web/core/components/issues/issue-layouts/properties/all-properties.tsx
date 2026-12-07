@@ -30,6 +30,7 @@ import { DateDropdown } from "@/components/dropdowns/date";
 import { DateRangeDropdown } from "@/components/dropdowns/date-range";
 import { EstimateDropdown } from "@/components/dropdowns/estimate";
 import { EffortDropdown } from "@/components/dropdowns/effort";
+import { ActualEffortButton } from "@/components/issues/gie-effort/actual-effort-button";
 import type { TEffortField } from "@/components/dropdowns/effort";
 import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
 import { ModuleDropdown } from "@/components/dropdowns/module/dropdown";
@@ -433,14 +434,12 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         <WithDisplayPropertiesHOC displayProperties={displayProperties} displayPropertyKey="actual_effort">
           {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
           <div className="h-5" onFocus={handleEventPropagation} onClick={handleEventPropagation}>
-            <EffortDropdown
-              field="actual_effort"
-              value={issue.actual_effort}
-              onChange={(value) => handleEffort("actual_effort", value)}
-              disabled={isReadOnly}
-              buttonVariant="border-with-text"
-              renderByDefault={isMobile}
-              showTooltip
+            <ActualEffortButton
+              issue={issue}
+              context="view"
+              showIcon
+              className="h-full rounded-sm border-[0.5px] border-strong px-2 text-caption-sm-regular hover:bg-layer-transparent-hover"
+              placeholder={t("common.actual_effort")}
             />
           </div>
         </WithDisplayPropertiesHOC>

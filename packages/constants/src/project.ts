@@ -92,6 +92,7 @@ export const PROJECT_ORDER_BY_OPTIONS: {
   { key: "estimated_delivery_date", i18n_label: "gie_project.fields.estimated_delivery_date" },
   { key: "is_copil", i18n_label: "gie_project.fields.is_copil" },
   { key: "progress", i18n_label: "gie_project.fields.progress" },
+  { key: "actual_effort", i18n_label: "gie_project.fields.actual_effort" },
 ];
 
 export const PROJECT_DISPLAY_FILTER_OPTIONS: {

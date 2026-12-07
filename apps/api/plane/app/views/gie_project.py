@@ -8,7 +8,7 @@
 
 # Django imports
 from django.db import IntegrityError, transaction
-from django.db.models import Count, IntegerField, OuterRef, Subquery, Value
+from django.db.models import Count, DecimalField, IntegerField, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
 # Third party imports
@@ -21,6 +21,7 @@ from plane.app.serializers.base import BaseSerializer
 from plane.app.views.base import BaseAPIView
 from plane.db.models import (
     Issue,
+    IssueEffortEntry,
     Project,
     ProjectCharacteristicActivity,
     ProjectPriority,
@@ -79,9 +80,21 @@ def annotate_project_progress(queryset):
             Value(0),
         )
 
+    # GIE: somme des saisies de charge réalisée de toutes les tâches du projet (annulées, archivées et
+    # brouillons compris ; chaque saisie comptée une fois)
+    effort_total = Subquery(
+        IssueEffortEntry.objects.filter(project_id=OuterRef("pk"), issue__deleted_at__isnull=True)
+        .order_by()
+        .values("project_id")
+        .annotate(total=Sum("effort"))
+        .values("total")[:1],
+        output_field=DecimalField(max_digits=14, decimal_places=3),
+    )
+
     return queryset.annotate(
         progress_total_count=count_subquery(base.exclude(state__group="cancelled")),
         progress_completed_count=count_subquery(base.filter(state__group="completed")),
+        actual_effort_total=effort_total,
     )
 
 

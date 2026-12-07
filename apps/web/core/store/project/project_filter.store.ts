@@ -20,6 +20,7 @@ const DEFAULT_DISPLAY_PROPERTIES: TProjectDisplayFilters["display_properties"] =
   estimated_delivery_date: true,
   is_copil: true,
   progress: true,
+  actual_effort: true,
   remaining_work: true,
 };
 

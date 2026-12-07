@@ -40,6 +40,8 @@ export interface IPartialProject {
   is_copil?: boolean;
   remaining_work?: string;
   progress_total_count?: number;
+  // GIE: somme des charges réalisées de toutes les tâches du projet
+  actual_effort_total?: number | null;
   progress_completed_count?: number;
   project_lead?: IUserLite | string | null;
   network?: number;

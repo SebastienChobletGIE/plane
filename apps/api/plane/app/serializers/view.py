@@ -31,6 +31,7 @@ class ViewIssueListSerializer(serializers.Serializer):
             "estimate_point": instance.estimate_point_id,
             "estimated_effort": instance.estimated_effort,
             "actual_effort": instance.actual_effort,
+            "actual_effort_total": instance.actual_effort_total,
             "priority": instance.priority,
             "start_date": instance.start_date,
             "target_date": instance.target_date,

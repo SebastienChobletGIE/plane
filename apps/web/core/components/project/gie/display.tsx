@@ -10,7 +10,8 @@ import { useTranslation } from "@plane/i18n";
 import type { TProject } from "@plane/types";
 import { cn } from "@plane/utils";
 import { useProjectCharacteristics } from "@/hooks/store/use-project-characteristics";
-import { formatProjectDate, getProjectProgress } from "@/helpers/gie-project.helper";
+import { formatEffort } from "@/components/dropdowns/effort";
+import { formatProjectDate, getProjectActualEffort, getProjectProgress } from "@/helpers/gie-project.helper";
 
 export function ColorDot({ color, className }: { color?: string | null; className?: string }) {
   return (
@@ -75,6 +76,18 @@ export function ProjectCopilValue({ project }: { project: TProject }) {
 export function ProjectProgressValue({ project }: { project: TProject }) {
   return <ProgressBar percent={getProjectProgress(project)} />;
 }
+
+// GIE: somme des charges réalisées des tâches du projet (vide si les charges ne sont pas activées)
+export const ProjectActualEffortValue = observer(function ProjectActualEffortValue({ project }: { project: TProject }) {
+  const { t, currentLocale } = useTranslation();
+  const value = getProjectActualEffort(project);
+  if (value === null) return <span className="text-placeholder">—</span>;
+  return (
+    <span>
+      {formatEffort(value, currentLocale)} {t("common.effort_unit")}
+    </span>
+  );
+});
 
 export function ProjectRemainingWorkValue({ project, lines = 2 }: { project: TProject; lines?: 1 | 2 | 3 }) {
   if (!project.remaining_work) return <span className="text-placeholder">—</span>;
