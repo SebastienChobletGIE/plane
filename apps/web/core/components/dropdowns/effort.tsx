@@ -37,7 +37,7 @@ export const parseEffort = (value: number | string | null | undefined): number |
 export const formatEffort = (value: number | string | null | undefined, locale?: string): string | null => {
   const parsed = parseEffort(value);
   if (parsed === null) return null;
-  return parsed.toLocaleString(locale, { maximumFractionDigits: 2 });
+  return parsed.toLocaleString(locale, { maximumFractionDigits: 3 });
 };
 
 export function EffortIcon({ field, className }: { field: TEffortField; className?: string }) {

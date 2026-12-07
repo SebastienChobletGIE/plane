@@ -13,6 +13,7 @@ import {
   ProjectCopilValue,
   ProjectDeliveryDateValue,
   ProjectPriorityValue,
+  ProjectActualEffortValue,
   ProjectProgressValue,
   ProjectRemainingWorkValue,
   ProjectStatusValue,
@@ -36,7 +37,12 @@ export const ProjectCardCharacteristics = observer(function ProjectCardCharacter
   const { currentWorkspaceDisplayFilters } = useProjectFilter();
   const show = currentWorkspaceDisplayFilters?.display_properties ?? {};
   const hasGridItems =
-    show.project_status || show.project_priority || show.estimated_delivery_date || show.is_copil || show.progress;
+    show.project_status ||
+    show.project_priority ||
+    show.estimated_delivery_date ||
+    show.is_copil ||
+    show.progress ||
+    show.actual_effort;
   if (!hasGridItems && !show.remaining_work) return null;
 
   return (
@@ -66,6 +72,11 @@ export const ProjectCardCharacteristics = observer(function ProjectCardCharacter
           {show.progress && (
             <Item label={t("gie_project.fields.progress")}>
               <ProjectProgressValue project={project} />
+            </Item>
+          )}
+          {show.actual_effort && (
+            <Item label={t("gie_project.fields.actual_effort")}>
+              <ProjectActualEffortValue project={project} />
             </Item>
           )}
         </div>

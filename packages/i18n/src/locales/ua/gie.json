@@ -6,7 +6,8 @@
       "estimated_delivery_date": "Estimated delivery date",
       "is_copil": "COPIL project",
       "progress": "Progress",
-      "remaining_work": "Remaining work"
+      "remaining_work": "Remaining work",
+      "actual_effort": "Actual effort"
     },
     "status_groups": {
       "backlog": "Backlog",
@@ -89,6 +90,32 @@
       "removed": "{actor} removed \"{field}\"",
       "previous": "(previously {value})",
       "unknown_actor": "A user"
+    }
+  },
+  "gie_effort": {
+    "section_title": "Actual effort entries",
+    "add": "Add entry",
+    "edit": "Edit entry",
+    "empty": "No entries yet",
+    "date": "Date",
+    "effort": "Effort ({unit})",
+    "description": "Description",
+    "description_placeholder": "Work done",
+    "total": "total {value}",
+    "click_to_view": "Sum of entries, click to see details",
+    "delete_title": "Delete entry",
+    "delete_confirm": "Delete the {effort} entry of {date}?",
+    "errors": {
+      "date_required": "Date is required",
+      "effort_invalid": "Enter a positive number or zero (e.g. 0.25)",
+      "not_allowed": "Not allowed: you lack permission or effort tracking is disabled for this project",
+      "generic": "Something went wrong, please try again"
+    },
+    "activity": {
+      "value": "{effort} on {date}",
+      "created": "added an actual effort of {value}",
+      "updated": "changed an actual effort: {old} → {new}",
+      "deleted": "deleted an actual effort of {value}"
     }
   }
 }

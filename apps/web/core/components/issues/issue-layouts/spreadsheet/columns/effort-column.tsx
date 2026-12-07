@@ -11,6 +11,7 @@ import type { TIssue } from "@plane/types";
 // components
 import { EffortDropdown } from "@/components/dropdowns/effort";
 import type { TEffortField } from "@/components/dropdowns/effort";
+import { ActualEffortButton } from "@/components/issues/gie-effort/actual-effort-button";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 
@@ -48,6 +49,21 @@ export const SpreadsheetEstimatedEffortColumn = observer(function SpreadsheetEst
   return <SpreadsheetEffortCell {...props} field="estimated_effort" />;
 });
 
+// GIE: charge réalisée = somme des saisies, en lecture seule ; un clic ouvre la liste des saisies.
 export const SpreadsheetActualEffortColumn = observer(function SpreadsheetActualEffortColumn(props: Props) {
-  return <SpreadsheetEffortCell {...props} field="actual_effort" />;
+  const { issue } = props;
+  const { getProjectById } = useProject();
+  const isEffortEnabled = !!getProjectById(issue.project_id)?.is_effort_enabled;
+
+  return (
+    <div className="h-11 border-b-[0.5px] border-subtle">
+      {isEffortEnabled && (
+        <ActualEffortButton
+          issue={issue}
+          context="view"
+          className="h-full w-full rounded-none px-page-x text-body-xs-regular group-[.selected-issue-row]:bg-accent-primary/5 hover:bg-layer-transparent-hover"
+        />
+      )}
+    </div>
+  );
 });

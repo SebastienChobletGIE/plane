@@ -20,6 +20,7 @@ import {
   ProjectCopilValue,
   ProjectDeliveryDateValue,
   ProjectPriorityValue,
+  ProjectActualEffortValue,
   ProjectProgressValue,
   ProjectRemainingWorkValue,
   ProjectStatusValue,
@@ -33,6 +34,7 @@ const SORTABLE: Partial<Record<TProjectDisplayPropertyKey | "name", TProjectOrde
   estimated_delivery_date: "estimated_delivery_date",
   is_copil: "is_copil",
   progress: "progress",
+  actual_effort: "actual_effort",
 };
 
 const renderCell = (key: TProjectDisplayPropertyKey, project: TProject, workspaceSlug: string) => {
@@ -47,6 +49,8 @@ const renderCell = (key: TProjectDisplayPropertyKey, project: TProject, workspac
       return <ProjectCopilValue project={project} />;
     case "progress":
       return <ProjectProgressValue project={project} />;
+    case "actual_effort":
+      return <ProjectActualEffortValue project={project} />;
     case "remaining_work":
       return <ProjectRemainingWorkValue project={project} lines={2} />;
   }

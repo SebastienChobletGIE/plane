@@ -112,6 +112,7 @@ def issue_on_results(
         "estimate_point",
         "estimated_effort",
         "actual_effort",
+        "actual_effort_total",
         "priority",
         "start_date",
         "target_date",

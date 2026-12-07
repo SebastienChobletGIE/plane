@@ -23,6 +23,7 @@ from .workspace import urlpatterns as workspace_urls
 from .timezone import urlpatterns as timezone_urls
 from .exporter import urlpatterns as exporter_urls
 from .gie_project import urlpatterns as gie_project_urls
+from .gie_effort import urlpatterns as gie_effort_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -46,4 +47,5 @@ urlpatterns = [
     *timezone_urls,
     *exporter_urls,
     *gie_project_urls,
+    *gie_effort_urls,
 ]

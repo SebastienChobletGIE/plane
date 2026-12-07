@@ -133,6 +133,9 @@ class ProjectListSerializer(DynamicBaseSerializer):
     # GIE: avancement (work items terminés / total hors annulés)
     progress_total_count = serializers.IntegerField(read_only=True)
     progress_completed_count = serializers.IntegerField(read_only=True)
+    actual_effort_total = serializers.DecimalField(
+        max_digits=14, decimal_places=3, read_only=True, allow_null=True, coerce_to_string=False
+    )
 
     def get_members(self, obj):
         project_members = getattr(obj, "members_list", None)

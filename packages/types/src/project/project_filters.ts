@@ -24,7 +24,9 @@ export type TProjectOrderByOptions =
   | "is_copil"
   | "-is_copil"
   | "progress"
-  | "-progress";
+  | "-progress"
+  | "actual_effort"
+  | "-actual_effort";
 
 export type TProjectDisplayFilters = {
   my_projects?: boolean;
@@ -48,6 +50,7 @@ export type TProjectFilters = {
   estimated_delivery_date?: string[] | null;
   is_copil?: string[] | null;
   progress?: string[] | null;
+  actual_effort?: string[] | null;
 };
 
 export type TProjectStoredFilters = {

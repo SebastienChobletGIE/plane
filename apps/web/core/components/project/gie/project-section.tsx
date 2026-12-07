@@ -30,7 +30,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectCharacteristics } from "@/hooks/store/use-project-characteristics";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
-import { ColorDot, ProgressBar } from "./display";
+import { ColorDot, ProgressBar, ProjectActualEffortValue } from "./display";
 import { formatProjectDate, getProjectProgress } from "@/helpers/gie-project.helper";
 
 type Props = { workspaceSlug: string; projectId: string };
@@ -256,6 +256,15 @@ export const ProjectCharacteristicsSection = observer(function ProjectCharacteri
             </span>
           </div>
         </FieldRow>
+
+        {/* charge réalisée (somme des saisies de toutes les tâches du projet) */}
+        {project.is_effort_enabled && (
+          <FieldRow label={t("gie_project.fields.actual_effort")}>
+            <div className="pt-1.5 text-13 text-primary">
+              <ProjectActualEffortValue project={project} />
+            </div>
+          </FieldRow>
+        )}
 
         {/* reste à faire */}
         <FieldRow label={t("gie_project.fields.remaining_work")}>

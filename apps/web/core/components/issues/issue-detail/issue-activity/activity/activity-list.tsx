@@ -20,6 +20,7 @@ import {
   IssuePriorityActivity,
   IssueEstimateActivity,
   IssueEffortActivity,
+  IssueEffortEntryActivity,
   IssueParentActivity,
   IssueRelationActivity,
   IssueStartDateActivity,
@@ -73,6 +74,8 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
     case "estimated_effort":
     case "actual_effort":
       return <IssueEffortActivity {...componentDefaultProps} showIssue={false} />;
+    case "actual_effort_entry":
+      return <IssueEffortEntryActivity {...componentDefaultProps} showIssue={false} />;
     case "parent":
       return <IssueParentActivity {...componentDefaultProps} showIssue={false} />;
     case activityRelations.find((field) => field === activityField):

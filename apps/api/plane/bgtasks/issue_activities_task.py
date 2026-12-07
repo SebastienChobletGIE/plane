@@ -35,6 +35,7 @@ from plane.db.models import (
 )
 from plane.settings.redis import redis_instance
 from plane.utils.exception_logger import log_exception
+from plane.utils.gie_effort import refresh_issue_efforts
 from plane.utils.issue_relation_mapper import get_inverse_relation
 from plane.utils.uuid import is_valid_uuid
 
@@ -526,22 +527,6 @@ def track_estimated_effort(
     )
 
 
-def track_actual_effort(
-    requested_data, current_instance, issue_id, project_id, workspace_id, actor_id, issue_activities, epoch
-):
-    _track_effort(
-        "actual_effort",
-        requested_data,
-        current_instance,
-        issue_id,
-        project_id,
-        workspace_id,
-        actor_id,
-        issue_activities,
-        epoch,
-    )
-
-
 def track_archive_at(
     requested_data,
     current_instance,
@@ -680,7 +665,6 @@ def update_issue_activity(
         "assignee_ids": track_assignees,
         "estimate_point": track_estimate_points,
         "estimated_effort": track_estimated_effort,
-        "actual_effort": track_actual_effort,
         "archived_at": track_archive_at,
         "closed_to": track_closed_to,
         # External endpoint keys
@@ -1569,6 +1553,28 @@ def create_intake_activity(
 
 
 # Receive message from room group
+def _refresh_efforts_after_activity(type, requested_data, current_instance, issue_id):
+    """GIE: recalcule les totaux de charge réalisée quand un work item change de parent ou est supprimé."""
+    try:
+        if type == "issue.activity.updated":
+            requested = json.loads(requested_data) if requested_data else {}
+            if "parent_id" not in requested and "parent" not in requested:
+                return
+            current = json.loads(current_instance) if current_instance else {}
+            refresh_issue_efforts(
+                [
+                    current.get("parent_id") or current.get("parent"),
+                    requested.get("parent_id") or requested.get("parent"),
+                ]
+            )
+        elif type == "issue.activity.deleted":
+            issue = Issue.all_objects.filter(pk=issue_id).only("parent_id").first()
+            if issue is not None:
+                refresh_issue_efforts([issue.parent_id])
+    except Exception as e:
+        log_exception(e)
+
+
 @shared_task
 def issue_activity(
     type,
@@ -1648,6 +1654,9 @@ def issue_activity(
                 issue_activities=issue_activities,
                 epoch=epoch,
             )
+
+        # GIE: les totaux de charge réalisée dépendent de l'arborescence des sous-tâches
+        _refresh_efforts_after_activity(type, requested_data, current_instance, issue_id)
 
         # Save all the values to database
         issue_activities_created = IssueActivity.objects.bulk_create(issue_activities)

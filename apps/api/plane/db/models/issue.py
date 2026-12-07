@@ -141,9 +141,11 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
     estimated_effort = models.DecimalField(
         max_digits=7, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
     )
-    actual_effort = models.DecimalField(
-        max_digits=7, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
-    )
+    # GIE: charge réalisée = somme des saisies (IssueEffortEntry) du work item, tenue à jour par
+    # plane.utils.gie_effort ; non modifiable directement.
+    actual_effort = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True, editable=False)
+    # GIE: somme des saisies du work item et de toute l'arborescence de ses sous-tâches
+    actual_effort_total = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True, editable=False)
     name = models.CharField(max_length=255, verbose_name="Issue Name")
     description_json = models.JSONField(blank=True, default=dict)
     description_html = models.TextField(blank=True, default="<p></p>")

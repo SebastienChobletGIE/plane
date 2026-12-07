@@ -8,9 +8,12 @@ import React from "react";
 import { observer } from "mobx-react";
 // plane imports
 import type { TIssueServiceType, TWorkItemWidgets } from "@plane/types";
+import { EIssueServiceType } from "@plane/types";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useTimeLineRelationOptions } from "@/components/relations";
+// GIE
+import { IssueEffortEntriesCollapsible } from "@/components/issues/gie-effort/section";
 // local imports
 import { AttachmentsCollapsible } from "./attachments";
 import { LinksCollapsible } from "./links";
@@ -86,6 +89,10 @@ export const IssueDetailWidgetCollapsibles = observer(function IssueDetailWidget
           disabled={disabled}
           issueServiceType={issueServiceType}
         />
+      )}
+      {/* GIE: saisies de charge réalisée */}
+      {issueServiceType === EIssueServiceType.ISSUES && (
+        <IssueEffortEntriesCollapsible workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
       )}
     </div>
   );
