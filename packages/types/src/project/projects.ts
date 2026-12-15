@@ -33,6 +33,8 @@ export interface IPartialProject {
   guest_view_all_features?: boolean;
   // GIE: saisie des charges estimée / réalisée
   is_effort_enabled?: boolean;
+  // GIE: états dont les work items ne comptent pas dans les totaux de charge réalisée
+  effort_excluded_state_ids?: string[];
   // GIE: caractéristiques du projet
   project_status?: string | null;
   project_priority?: string | null;

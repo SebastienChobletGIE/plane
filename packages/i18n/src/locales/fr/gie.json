@@ -103,6 +103,7 @@
     "description_placeholder": "Travail réalisé",
     "total": "total {value}",
     "click_to_view": "Somme des saisies, cliquez pour voir le détail",
+    "excluded_notice": "Le statut de ce work item est exclu du calcul : ses saisies sont conservées mais ne sont pas prises en compte dans les totaux (tâche parente, projet).",
     "delete_title": "Supprimer la saisie",
     "delete_confirm": "Supprimer la saisie de {effort} du {date} ?",
     "errors": {

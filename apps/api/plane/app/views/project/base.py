@@ -191,6 +191,7 @@ class ProjectViewSet(BaseViewSet):
             "inbox_view",
             "guest_view_all_features",
             "is_effort_enabled",
+            "effort_excluded_state_ids",
             "project_lead",
             "network",
             "created_at",

@@ -526,7 +526,14 @@
       "title": "Effort",
       "description": "Track estimated and actual effort (in days) on the work items of this project.",
       "toggle_title": "Enable effort entry",
-      "toggle_description": "Show the Estimated effort and Actual effort fields in views and in the work item side panel."
+      "toggle_description": "Show the Estimated effort and Actual effort fields in views and in the work item side panel.",
+      "excluded_states": {
+        "title": "States excluded from the calculation",
+        "description": "All project states count in the actual effort totals (work item with its sub-work items, project total). Tick the states whose work items must not be counted. A new state counts automatically.",
+        "exclude": "Exclude",
+        "excluded": "not counted",
+        "saved": "Excluded states saved, totals recalculated."
+      }
     }
   }
 }

@@ -12,12 +12,15 @@ import { Button } from "@plane/propel/button";
 import type { TIssueEffortEntry, TIssueEffortEntryFormData } from "@plane/types";
 import { Input, ModalCore, TextArea } from "@plane/ui";
 import { renderFormattedPayloadDate } from "@plane/utils";
+import { IssueEffortExcludedNotice } from "./excluded-notice";
 
 type Props = {
   isOpen: boolean;
   entry: TIssueEffortEntry | null; // null = nouvelle saisie
   onClose: () => void;
   onSubmit: (data: TIssueEffortEntryFormData) => Promise<void>;
+  /** l'état du work item est exclu du calcul des totaux : la saisie reste possible, on prévient */
+  isExcluded?: boolean;
 };
 
 /** Convertit « 0,25 » ou « 0.25 » en nombre ; null si invalide ou négatif. */
@@ -30,7 +33,7 @@ const parseEffortInput = (raw: string): number | null => {
 };
 
 export const IssueEffortEntryModal = observer(function IssueEffortEntryModal(props: Props) {
-  const { isOpen, entry, onClose, onSubmit } = props;
+  const { isOpen, entry, onClose, onSubmit, isExcluded = false } = props;
   const { t, currentLocale } = useTranslation();
   const [date, setDate] = useState("");
   const [effort, setEffort] = useState("");
@@ -70,6 +73,7 @@ export const IssueEffortEntryModal = observer(function IssueEffortEntryModal(pro
       <form onSubmit={handleSubmit}>
         <div className="space-y-5 p-5">
           <h3 className="text-h4-medium text-secondary">{entry ? t("gie_effort.edit") : t("gie_effort.add")}</h3>
+          {isExcluded && <IssueEffortExcludedNotice />}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="gie-effort-date" className="mb-2 block text-secondary">

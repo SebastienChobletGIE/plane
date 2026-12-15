@@ -27,6 +27,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useActualEffortLabel } from "./actual-effort-button";
 import { IssueEffortEntryModal } from "./entry-modal";
+import { IssueEffortExcludedNotice } from "./excluded-notice";
 
 type Props = {
   workspaceSlug: string;
@@ -66,6 +67,8 @@ export const IssueEffortEntriesCollapsible = observer(function IssueEffortEntrie
     sub_issues_count: issue?.sub_issues_count ?? 0,
   });
   const unit = t("common.effort_unit");
+  // état exclu du calcul par le projet : saisies conservées et possibles, mais hors des totaux
+  const isExcluded = store.isIssueExcluded(projectId, issueId);
 
   useSWR(isEnabled ? `GIE_EFFORT_ENTRIES_${issueId}` : null, () =>
     store.fetchEntries(workspaceSlug, projectId, issueId)
@@ -103,6 +106,7 @@ export const IssueEffortEntriesCollapsible = observer(function IssueEffortEntrie
         isOpen={modalEntry !== undefined}
         entry={modalEntry ?? null}
         onClose={() => setModalEntry(undefined)}
+        isExcluded={isExcluded}
         onSubmit={async (data) => {
           if (modalEntry) await store.updateEntry(workspaceSlug, projectId, issueId, modalEntry.id, data);
           else await store.createEntry(workspaceSlug, projectId, issueId, data);
@@ -155,6 +159,7 @@ export const IssueEffortEntriesCollapsible = observer(function IssueEffortEntrie
         }
       >
         <div className="flex flex-col gap-1 py-2">
+          {isExcluded && <IssueEffortExcludedNotice className="mx-2.5 mb-1" />}
           {!entries ? (
             <Loader className="space-y-2">
               <Loader.Item height="32px" />
