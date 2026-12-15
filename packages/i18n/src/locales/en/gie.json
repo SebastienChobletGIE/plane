@@ -103,6 +103,7 @@
     "description_placeholder": "Work done",
     "total": "total {value}",
     "click_to_view": "Sum of entries, click to see details",
+    "excluded_notice": "This work item's state is excluded from the calculation: its entries are kept but are not counted in the totals (parent work item, project).",
     "delete_title": "Delete entry",
     "delete_confirm": "Delete the {effort} entry of {date}?",
     "errors": {

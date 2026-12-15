@@ -43,6 +43,8 @@ class ProjectSerializer(BaseSerializer):
             "estimated_delivery_date",
             "is_copil",
             "remaining_work",
+            # GIE: modifiés via /effort-excluded-states/ (recalcul des charges)
+            "effort_excluded_state_ids",
         ]
 
     def validate_name(self, name):

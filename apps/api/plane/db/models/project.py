@@ -9,6 +9,7 @@ from enum import Enum
 
 # Django imports
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -98,6 +99,8 @@ class Project(BaseModel):
     is_time_tracking_enabled = models.BooleanField(default=False)
     # GIE: active la saisie des charges estimée / réalisée
     is_effort_enabled = models.BooleanField(default=False)
+    # GIE: états exclus du calcul des charges réalisées (on stocke les exclusions : un nouvel état compte d'office)
+    effort_excluded_state_ids = ArrayField(models.UUIDField(), default=list, blank=True)
     # GIE: caractéristiques du projet (cf. gie_project.py)
     project_status = models.ForeignKey(
         "db.ProjectStatus", on_delete=models.SET_NULL, null=True, blank=True, related_name="projects"

@@ -7,10 +7,13 @@
 # - ajout : administrateurs et membres du projet ;
 # - modification / suppression : l'auteur de la saisie ou un administrateur du projet ;
 # - chaque ajout, modification ou suppression est inscrit dans l'activité du work item ;
-# - la saisie n'est possible que si les charges sont activées sur le projet (Project.is_effort_enabled).
+# - la saisie n'est possible que si les charges sont activées sur le projet (Project.is_effort_enabled) ;
+# - les administrateurs du projet choisissent les états exclus du calcul des totaux
+#   (ProjectEffortExcludedStatesEndpoint).
 
 # Python imports
 from decimal import Decimal
+from uuid import UUID
 
 # Django imports
 from django.db import transaction
@@ -24,8 +27,9 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers.base import BaseSerializer
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Issue, IssueActivity, IssueEffortEntry, Project, ProjectMember
-from plane.utils.gie_effort import refresh_issue_efforts
+from plane.app.views.gie_project import annotate_project_progress
+from plane.db.models import Issue, IssueActivity, IssueEffortEntry, Project, ProjectMember, State
+from plane.utils.gie_effort import refresh_issue_efforts, refresh_project_effort_totals
 
 ACTIVITY_FIELD = "actual_effort_entry"
 
@@ -170,3 +174,39 @@ class IssueEffortEntryDetailEndpoint(BaseAPIView):
             entry.delete()
             refresh_issue_efforts([issue.id])
         return Response({"efforts": _efforts_payload(issue)}, status=status.HTTP_200_OK)
+
+
+class ProjectEffortExcludedStatesEndpoint(BaseAPIView):
+    """États du projet dont les work items ne comptent pas dans les totaux de charge réalisée."""
+
+    @allow_permission([ROLE.ADMIN])
+    def put(self, request, slug, project_id):
+        project = Project.objects.filter(workspace__slug=slug, pk=project_id).first()
+        if project is None:
+            return Response({"error": "Project not found"}, status=status.HTTP_404_NOT_FOUND)
+        if not project.is_effort_enabled:
+            return _effort_disabled_response()
+        requested = request.data.get("effort_excluded_state_ids")
+        if not isinstance(requested, list):
+            return Response({"error": "effort_excluded_state_ids must be a list"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            requested = list(dict.fromkeys(str(UUID(str(state_id))) for state_id in requested))
+        except ValueError:
+            return Response({"error": "Invalid state id"}, status=status.HTTP_400_BAD_REQUEST)
+        known = {
+            str(state_id)
+            for state_id in State.objects.filter(project_id=project_id, pk__in=requested).values_list("id", flat=True)
+        }
+        if len(known) != len(requested):
+            return Response({"error": "Unknown state for this project"}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            project.effort_excluded_state_ids = requested
+            project.save(update_fields=["effort_excluded_state_ids", "updated_at"])
+            refresh_project_effort_totals(project.id)
+        total = annotate_project_progress(Project.objects.filter(pk=project.id)).values_list(
+            "actual_effort_total", flat=True
+        )[0]
+        return Response(
+            {"effort_excluded_state_ids": requested, "actual_effort_total": total},
+            status=status.HTTP_200_OK,
+        )

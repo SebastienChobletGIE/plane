@@ -8,7 +8,7 @@
 
 # Django imports
 from django.db import IntegrityError, transaction
-from django.db.models import Count, DecimalField, IntegerField, OuterRef, Subquery, Sum, Value
+from django.db.models import BooleanField, Count, DecimalField, F, Func, IntegerField, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
 # Third party imports
@@ -63,6 +63,14 @@ def get_default_project_status(workspace):
     return ProjectStatus.objects.filter(workspace=workspace, default=True).first()
 
 
+class _InArray(Func):
+    """GIE: « valeur = ANY(tableau) », faux si la valeur est vide."""
+
+    arg_joiner = " = ANY("
+    template = "COALESCE((%(expressions)s)), false)"
+    output_field = BooleanField()
+
+
 def annotate_project_progress(queryset):
     """Ajoute le nombre de work items terminés et le total servant au calcul de l'avancement.
 
@@ -80,10 +88,12 @@ def annotate_project_progress(queryset):
             Value(0),
         )
 
-    # GIE: somme des saisies de charge réalisée de toutes les tâches du projet (annulées, archivées et
-    # brouillons compris ; chaque saisie comptée une fois)
+    # GIE: somme des saisies de charge réalisée des tâches du projet (archivées et brouillons compris ; chaque
+    # saisie comptée une fois), sauf celles des tâches dont l'état est exclu du calcul par le projet
     effort_total = Subquery(
         IssueEffortEntry.objects.filter(project_id=OuterRef("pk"), issue__deleted_at__isnull=True)
+        .alias(gie_excluded=_InArray(F("issue__state_id"), F("project__effort_excluded_state_ids")))
+        .filter(gie_excluded=False)
         .order_by()
         .values("project_id")
         .annotate(total=Sum("effort"))

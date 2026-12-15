@@ -6,7 +6,8 @@
 
 // GIE: saisies de charge réalisée par work item.
 // Après chaque ajout, modification ou suppression, les charges recalculées par l'API (work item et ancêtres)
-// sont reportées dans le store des work items, et le total du projet est ajusté.
+// sont reportées dans le store des work items, et le total du projet est ajusté (sauf si l'état du work item
+// est exclu du calcul par le projet).
 import { orderBy, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { TIssueEffortEntry, TIssueEffortEntryFormData, TIssueEffortTotals } from "@plane/types";
@@ -29,6 +30,9 @@ export interface IIssueEffortEntryStore {
   ) => Promise<void>;
   deleteEntry: (slug: string, projectId: string, issueId: string, entryId: string) => Promise<void>;
   setFocusIssueId: (issueId: string | null) => void;
+  /** vrai si l'état du work item est exclu du calcul des totaux par son projet */
+  isIssueExcluded: (projectId: string, issueId: string) => boolean;
+  updateExcludedStates: (slug: string, projectId: string, stateIds: string[]) => Promise<void>;
 }
 
 // plus récentes en premier : date de travail, puis date de saisie
@@ -48,6 +52,7 @@ export class IssueEffortEntryStore implements IIssueEffortEntryStore {
       updateEntry: action,
       deleteEntry: action,
       setFocusIssueId: action,
+      updateExcludedStates: action,
     });
   }
 
@@ -57,7 +62,24 @@ export class IssueEffortEntryStore implements IIssueEffortEntryStore {
     this.focusIssueId = issueId;
   };
 
-  private applyTotals(projectId: string, efforts: TIssueEffortTotals[], projectDelta: number) {
+  isIssueExcluded = (projectId: string, issueId: string) => {
+    const stateId = this.root.issue.issues.getIssueById(issueId)?.state_id;
+    const excluded = this.root.projectRoot.project.projectMap[projectId]?.effort_excluded_state_ids ?? [];
+    return !!stateId && excluded.includes(stateId);
+  };
+
+  updateExcludedStates = async (slug: string, projectId: string, stateIds: string[]) => {
+    const response = await this.service.updateExcludedStates(slug, projectId, stateIds);
+    runInAction(() => {
+      const projectMap = this.root.projectRoot.project.projectMap;
+      if (!projectMap[projectId]) return;
+      set(projectMap, [projectId, "effort_excluded_state_ids"], response.effort_excluded_state_ids);
+      set(projectMap, [projectId, "actual_effort_total"], response.actual_effort_total);
+    });
+  };
+
+  private applyTotals(projectId: string, issueId: string, efforts: TIssueEffortTotals[], delta: number) {
+    const projectDelta = this.isIssueExcluded(projectId, issueId) ? 0 : delta;
     runInAction(() => {
       efforts.forEach(({ id, actual_effort, actual_effort_total }) =>
         this.root.issue.issues.updateIssue(id, { actual_effort, actual_effort_total })
@@ -82,7 +104,7 @@ export class IssueEffortEntryStore implements IIssueEffortEntryStore {
       if (response.entry)
         set(this.entriesByIssueId, [issueId], sortEntries([...(this.entriesByIssueId[issueId] ?? []), response.entry]));
     });
-    this.applyTotals(projectId, response.efforts, Number(response.entry?.effort ?? 0));
+    this.applyTotals(projectId, issueId, response.efforts, Number(response.entry?.effort ?? 0));
   };
 
   updateEntry = async (
@@ -100,7 +122,12 @@ export class IssueEffortEntryStore implements IIssueEffortEntryStore {
       const others = (this.entriesByIssueId[issueId] ?? []).filter((e) => e.id !== entryId);
       set(this.entriesByIssueId, [issueId], sortEntries([...others, entry]));
     });
-    this.applyTotals(projectId, response.efforts, Number(response.entry?.effort ?? 0) - Number(previous?.effort ?? 0));
+    this.applyTotals(
+      projectId,
+      issueId,
+      response.efforts,
+      Number(response.entry?.effort ?? 0) - Number(previous?.effort ?? 0)
+    );
   };
 
   deleteEntry = async (slug: string, projectId: string, issueId: string, entryId: string) => {
@@ -113,6 +140,6 @@ export class IssueEffortEntryStore implements IIssueEffortEntryStore {
         (this.entriesByIssueId[issueId] ?? []).filter((e) => e.id !== entryId)
       )
     );
-    this.applyTotals(projectId, response.efforts, -Number(previous?.effort ?? 0));
+    this.applyTotals(projectId, issueId, response.efforts, -Number(previous?.effort ?? 0));
   };
 }

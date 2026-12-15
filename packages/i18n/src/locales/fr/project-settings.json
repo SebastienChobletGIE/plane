@@ -526,7 +526,14 @@
       "title": "Charges",
       "description": "Suivre la charge estimée et la charge réalisée (en jours) des work items de ce projet.",
       "toggle_title": "Activer la saisie des charges",
-      "toggle_description": "Affiche les champs Charge estimée et Charge réalisée dans les vues et dans le panneau latéral des work items."
+      "toggle_description": "Affiche les champs Charge estimée et Charge réalisée dans les vues et dans le panneau latéral des work items.",
+      "excluded_states": {
+        "title": "Statuts exclus du calcul",
+        "description": "Tous les statuts du projet comptent dans les totaux de charge réalisée (tâche avec ses sous-tâches, total du projet). Cochez les statuts dont les work items ne doivent pas être comptés. Un nouveau statut compte automatiquement.",
+        "exclude": "Exclure",
+        "excluded": "non comptée",
+        "saved": "Statuts exclus enregistrés, totaux recalculés."
+      }
     }
   }
 }

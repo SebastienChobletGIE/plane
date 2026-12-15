@@ -11,6 +11,7 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
+import { ProjectEffortExcludedStates } from "@/components/project/gie/effort-excluded-states";
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
@@ -45,7 +46,7 @@ function EffortsSettingsPage({ params }: Route.ComponentProps) {
           title={t("project_settings.efforts.title")}
           description={t("project_settings.efforts.description")}
         />
-        <div className="mt-7">
+        <div className="mt-7 flex flex-col gap-4">
           <ProjectSettingsFeatureControlItem
             title={t("project_settings.efforts.toggle_title")}
             description={t("project_settings.efforts.toggle_description")}
@@ -54,6 +55,8 @@ function EffortsSettingsPage({ params }: Route.ComponentProps) {
             value={!!currentProjectDetails?.is_effort_enabled}
             workspaceSlug={workspaceSlug}
           />
+          {/* GIE: états exclus du calcul des totaux (visible quand les charges sont activées) */}
+          <ProjectEffortExcludedStates workspaceSlug={workspaceSlug} projectId={projectId} />
         </div>
       </section>
     </SettingsContentWrapper>

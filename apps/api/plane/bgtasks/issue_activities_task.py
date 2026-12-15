@@ -35,7 +35,7 @@ from plane.db.models import (
 )
 from plane.settings.redis import redis_instance
 from plane.utils.exception_logger import log_exception
-from plane.utils.gie_effort import refresh_issue_efforts
+from plane.utils.gie_effort import refresh_issue_effort_totals, refresh_issue_efforts
 from plane.utils.issue_relation_mapper import get_inverse_relation
 from plane.utils.uuid import is_valid_uuid
 
@@ -1554,10 +1554,13 @@ def create_intake_activity(
 
 # Receive message from room group
 def _refresh_efforts_after_activity(type, requested_data, current_instance, issue_id):
-    """GIE: recalcule les totaux de charge réalisée quand un work item change de parent ou est supprimé."""
+    """GIE: recalcule les totaux de charge réalisée quand un work item change de parent ou d'état, ou est supprimé."""
     try:
         if type == "issue.activity.updated":
             requested = json.loads(requested_data) if requested_data else {}
+            if "state_id" in requested or "state" in requested:
+                # l'état peut être exclu du calcul par le projet : totaux du work item et de ses ancêtres
+                refresh_issue_effort_totals([issue_id])
             if "parent_id" not in requested and "parent" not in requested:
                 return
             current = json.loads(current_instance) if current_instance else {}

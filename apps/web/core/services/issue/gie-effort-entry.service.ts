@@ -6,7 +6,12 @@
 
 // GIE: appels API des saisies de charge réalisée d'un work item.
 import { API_BASE_URL } from "@plane/constants";
-import type { TIssueEffortEntry, TIssueEffortEntryFormData, TIssueEffortEntryResponse } from "@plane/types";
+import type {
+  TIssueEffortEntry,
+  TIssueEffortEntryFormData,
+  TIssueEffortEntryResponse,
+  TProjectEffortExcludedStatesResponse,
+} from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 export class IssueEffortEntryService extends APIService {
@@ -37,4 +42,12 @@ export class IssueEffortEntryService extends APIService {
 
   remove = (slug: string, projectId: string, issueId: string, id: string) =>
     this.run<TIssueEffortEntryResponse>(this.delete(`${this.url(slug, projectId, issueId)}${id}/`));
+
+  // états du projet exclus du calcul des totaux (administrateurs du projet)
+  updateExcludedStates = (slug: string, projectId: string, stateIds: string[]) =>
+    this.run<TProjectEffortExcludedStatesResponse>(
+      this.put(`/api/workspaces/${slug}/projects/${projectId}/effort-excluded-states/`, {
+        effort_excluded_state_ids: stateIds,
+      })
+    );
 }

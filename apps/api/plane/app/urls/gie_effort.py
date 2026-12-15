@@ -5,7 +5,11 @@
 # GIE: routes des saisies de charge réalisée.
 from django.urls import path
 
-from plane.app.views.gie_effort import IssueEffortEntryDetailEndpoint, IssueEffortEntryEndpoint
+from plane.app.views.gie_effort import (
+    IssueEffortEntryDetailEndpoint,
+    IssueEffortEntryEndpoint,
+    ProjectEffortExcludedStatesEndpoint,
+)
 
 urlpatterns = [
     path(
@@ -17,5 +21,10 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/effort-entries/<uuid:pk>/",
         IssueEffortEntryDetailEndpoint.as_view(),
         name="gie-issue-effort-entry",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/effort-excluded-states/",
+        ProjectEffortExcludedStatesEndpoint.as_view(),
+        name="gie-project-effort-excluded-states",
     ),
 ]
