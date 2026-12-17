@@ -17,7 +17,7 @@ import { EditIcon, TrashIcon } from "@plane/propel/icons";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import { Tooltip } from "@plane/propel/tooltip";
 import type { TIssueEffortEntry } from "@plane/types";
-import { AlertModalCore, Avatar, Collapsible, CollapsibleButton, CustomMenu, Loader } from "@plane/ui";
+import { Avatar, Collapsible, CollapsibleButton, CustomMenu, Loader } from "@plane/ui";
 import { getFileURL, renderFormattedDate } from "@plane/utils";
 import { formatEffort } from "@/components/dropdowns/effort";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -26,6 +26,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useActualEffortLabel } from "./actual-effort-button";
+import { IssueEffortDeleteModal } from "./delete-modal";
 import { IssueEffortEntryModal } from "./entry-modal";
 import { IssueEffortExcludedNotice } from "./excluded-notice";
 
@@ -112,10 +113,10 @@ export const IssueEffortEntriesCollapsible = observer(function IssueEffortEntrie
           else await store.createEntry(workspaceSlug, projectId, issueId, data);
         }}
       />
-      <AlertModalCore
+      <IssueEffortDeleteModal
         isOpen={!!deleteEntry}
-        handleClose={() => setDeleteEntry(null)}
-        handleSubmit={handleDelete}
+        onClose={() => setDeleteEntry(null)}
+        onSubmit={handleDelete}
         isSubmitting={isDeleting}
         title={t("gie_effort.delete_title")}
         content={

@@ -70,7 +70,9 @@ export const IssueEffortEntryModal = observer(function IssueEffortEntryModal(pro
 
   return (
     <ModalCore isOpen={isOpen} handleClose={onClose}>
-      <form onSubmit={handleSubmit}>
+      {/* data-prevent-outside-click : la fenêtre est hors du panneau latéral (portail) ; sans cet attribut,
+          le premier clic dans la fenêtre ferme le panneau latéral, et la fenêtre avec lui. */}
+      <form onSubmit={handleSubmit} data-prevent-outside-click>
         <div className="space-y-5 p-5">
           <h3 className="text-h4-medium text-secondary">{entry ? t("gie_effort.edit") : t("gie_effort.add")}</h3>
           {isExcluded && <IssueEffortExcludedNotice />}
